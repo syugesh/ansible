@@ -1,0 +1,25 @@
+- name: Deploy Spring Petclinic
+  hosts: appservers
+  become: yes
+
+  tasks:
+
+    - name: Install Java
+      apt:
+        name: openjdk-17-jdk
+        state: present
+        update_cache: yes
+
+    - name: Create application directory
+      file:
+        path: /opt/petclinic
+        state: directory
+
+    - name: Copy jar file
+      copy:
+        src: spring-petclinic/target/spring-petclinic-4.0.0-SNAPSHOT.jar
+        dest: /opt/petclinic/petclinic.jar
+
+    - name: Start application
+      shell: |
+          nohup java -jar /opt/petclinic/petclinic.jar > /tmp/petclinic.log 2>&1 &
